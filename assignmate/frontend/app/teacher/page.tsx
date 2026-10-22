@@ -67,10 +67,12 @@ import {
   Bot,
   CheckCircle,
   Code2,
+  Download,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/api";
+import { exportMultipleSheetsToExcel } from "@/lib/excel";
 
 const CHART_COLORS = ["#5865F2", "#10B981", "#F59E0B", "#EF4444", "#8B5CF6"];
 
@@ -408,6 +410,75 @@ public class Main {
   };
 
   const leaderboard = getLeaderboard();
+
+  // Export Classroom Submissions & Summary to Excel (.xlsx)
+  const handleExportTeacherReport = () => {
+    if (!submissions || submissions.length === 0) {
+      triggerToast("Export Failed", "No submissions available to export.", "destructive");
+      return;
+    }
+
+    const selectedClass = classrooms?.find((c: any) => c._id === selectedClassroomId);
+    const className = selectedClass
+      ? `${selectedClass.name}_${selectedClass.subject}`.replace(/[^a-zA-Z0-9_-]/g, "_")
+      : "Classroom";
+
+    // Sheet 1: Detailed Submissions
+    const submissionsSheetData = submissions.map((sub: any, idx: number) => ({
+      "S.No": idx + 1,
+      "Student Name": sub.studentId?.name || "N/A",
+      "Student Email": sub.studentId?.email || "N/A",
+      "Assignment Title": sub.assignmentId?.title || "N/A",
+      "Subject": sub.assignmentId?.subject || selectedClass?.subject || "N/A",
+      "Status": sub.status ? sub.status.toUpperCase() : "PENDING",
+      "Submitted Date": sub.submittedAt ? new Date(sub.submittedAt).toLocaleString() : "Not Submitted",
+      "Marks Obtained": sub.marks !== undefined ? sub.marks : "-",
+      "Max Marks": sub.maxMarks !== undefined ? sub.maxMarks : "-",
+      "Score (%)": sub.percentage !== undefined ? `${sub.percentage}%` : "-",
+      "Grade": sub.gradeLetter || "-",
+      "Auto-Graded": sub.isAutoEvaluated
+        ? sub.autoEvaluationPassed
+          ? "Passed (100%)"
+          : "Failed (0%)"
+        : "N/A",
+      "AI Plagiarism Check":
+        sub.isAiGenerated !== undefined
+          ? sub.isAiGenerated
+            ? `AI Generated (${sub.aiScore}%)`
+            : `Human Written (${100 - (sub.aiScore || 0)}%)`
+          : "N/A",
+      "Handwriting Check":
+        sub.isHandwritten !== undefined
+          ? sub.isHandwritten
+            ? "Verified Handwritten"
+            : "Digital / Typed"
+          : "N/A",
+      "Latest Feedback":
+        sub.feedbackHistory && sub.feedbackHistory.length > 0
+          ? sub.feedbackHistory[sub.feedbackHistory.length - 1].feedback
+          : "None",
+    }));
+
+    // Sheet 2: Student Leaderboard / Rankings
+    const leaderboardSheetData = leaderboard.map((st: any, idx: number) => ({
+      "Rank": idx + 1,
+      "Student Name": st.name,
+      "Email": st.email,
+      "GPA Average (%)": `${st.average}%`,
+    }));
+
+    exportMultipleSheetsToExcel(
+      [
+        { sheetName: "Submissions Report", data: submissionsSheetData },
+        ...(leaderboardSheetData.length > 0
+          ? [{ sheetName: "Top Leaderboard", data: leaderboardSheetData }]
+          : []),
+      ],
+      `${className}_Evaluation_Report_${new Date().toISOString().split("T")[0]}`
+    );
+
+    triggerToast("Excel Exported", "Classroom evaluation spreadsheet has been downloaded.", "success");
+  };
 
   // Recharts Grade Distribution data
   const gradeDistributionData = stats?.gradeDistribution
@@ -1154,12 +1225,26 @@ public class Main {
               {/* Submissions Table & Grading Actions */}
               {isClassroomSelected && (
                 <Card className="border-border/50 bg-card/60 backdrop-blur-sm">
-                  <CardHeader>
-                    <CardTitle className="text-xl font-bold flex items-center">
-                      <FolderOpen className="w-5 h-5 text-secondary mr-2" />
-                      Pending & Evaluated Submissions
-                    </CardTitle>
-                    <CardDescription>View attachments, check delays, and input marks and feedbacks</CardDescription>
+                  <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                      <CardTitle className="text-xl font-bold flex items-center">
+                        <FolderOpen className="w-5 h-5 text-secondary mr-2" />
+                        Pending & Evaluated Submissions
+                      </CardTitle>
+                      <CardDescription>View attachments, check delays, and input marks and feedbacks</CardDescription>
+                    </div>
+                    {submissions && submissions.length > 0 && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={handleExportTeacherReport}
+                        className="border-primary/40 text-primary hover:bg-primary/10 transition-colors font-semibold self-start sm:self-auto shrink-0 shadow-sm"
+                      >
+                        <Download className="w-4 h-4 mr-1.5" />
+                        Export to Excel (.xlsx)
+                      </Button>
+                    )}
                   </CardHeader>
                   <CardContent>
                     {submissionsLoading ? (

@@ -54,7 +54,6 @@ export interface CodeEditorProps {
   errorMessage?: string | null;
   readOnly?: boolean;
 }
-
 export const LANGUAGE_CONFIG: Record<
   SupportedLanguage,
   {
@@ -769,4 +768,3 @@ export function CodeEditor({
     </div>
   );
 }
-

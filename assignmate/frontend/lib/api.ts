@@ -2,11 +2,21 @@ import axios from "axios";
 import { useAuthStore } from "../store/auth-store";
 import { useToastStore } from "../store/toast-store";
 
+declare module "axios" {
+  interface AxiosRequestConfig {
+    __networkRetryCount?: number;
+  }
+}
+
 const getBaseURL = () => {
   const envUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
   const trimmed = envUrl.trim().replace(/\/+$/, "");
   return trimmed.endsWith("/api") ? trimmed : `${trimmed}/api`;
 };
+
+const MAX_NETWORK_RETRIES = 2;
+const RETRYABLE_METHODS = new Set(["get", "head", "options"]);
+const RETRYABLE_STATUSES = new Set([408, 429, 500, 502, 503, 504]);
 
 const api = axios.create({
   baseURL: getBaseURL(),
@@ -41,9 +51,29 @@ api.interceptors.request.use(
 // Response interceptor to handle global errors (network issues, timeouts, unauthorized)
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
     if (axios.isCancel(error)) {
       return Promise.reject(error);
+    }
+
+    const config = error.config;
+    if (config) {
+      const method = config.method?.toLowerCase() || "get";
+      const retryCount = config.__networkRetryCount || 0;
+      const isRetryableFailure =
+        !error.response ||
+        RETRYABLE_STATUSES.has(error.response.status);
+
+      if (
+        RETRYABLE_METHODS.has(method) &&
+        isRetryableFailure &&
+        retryCount < MAX_NETWORK_RETRIES
+      ) {
+        config.__networkRetryCount = retryCount + 1;
+        const delayMs = 500 * 2 ** retryCount + Math.random() * 250;
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+        return api.request(config);
+      }
     }
 
     if (error.code === "ECONNABORTED") {

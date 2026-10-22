@@ -9,6 +9,7 @@ import {
   Calendar,
   ArrowRight,
   Sparkles,
+  GraduationCap,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import Link from "next/link";
@@ -36,6 +37,11 @@ export function LandingPage() {
                 Pricing
               </Button>
             </Link>
+            <Link href="/offer">
+              <Button variant="ghost" size="sm" className="text-primary">
+                Poornima University
+              </Button>
+            </Link>
             <Link href="/about">
               <Button variant="ghost" size="sm">
                 About
@@ -58,6 +64,26 @@ export function LandingPage() {
         <div className="max-w-7xl mx-auto">
           {/* Background Gradient */}
           <div className="absolute inset-0 bg-gradient-to-b from-primary/10 via-transparent to-transparent rounded-full blur-3xl -z-10" />
+
+          <Link href="/offer" className="mx-auto mb-10 block max-w-4xl">
+            <Card className="group border-primary/30 bg-gradient-to-r from-primary/10 via-card/80 to-secondary/10 transition-colors hover:border-primary/60">
+              <CardContent className="flex flex-col items-center justify-between gap-4 p-5 text-center sm:flex-row sm:text-left">
+                <div className="flex items-center gap-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
+                    <GraduationCap className="h-7 w-7" />
+                  </div>
+                  <div>
+                    <p className="font-bold">Poornima University students & teachers</p>
+                    <p className="text-sm text-muted-foreground">Get free unlimited access to AssignTantra.</p>
+                  </div>
+                </div>
+                <span className="inline-flex items-center font-semibold text-primary">
+                  View offer
+                  <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </span>
+              </CardContent>
+            </Card>
+          </Link>
 
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -142,21 +168,57 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Stats Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 border-t border-border/50">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid md:grid-cols-3 gap-8 text-center">
+      {/* Academic Workflow Section */}
+      <section className="border-t border-border/50 px-4 py-20 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <div className="mx-auto mb-12 max-w-2xl text-center">
+            <h2 className="text-3xl font-bold sm:text-4xl">
+              Your academic workflow, all in one place
+            </h2>
+            <p className="mt-4 text-muted-foreground">
+              Move from planning your work to completing it with tools made for everyday student life.
+            </p>
+          </div>
+          <div className="grid gap-6 md:grid-cols-3">
             {[
-              { number: "10K+", label: "Students Using AssignTantra" },
-              { number: "98%", label: "Satisfaction Rate" },
-              { number: "50M+", label: "Tasks Completed" },
-            ].map((stat, index) => (
-              <div key={index}>
-                <div className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent mb-2">
-                  {stat.number}
-                </div>
-                <p className="text-muted-foreground">{stat.label}</p>
-              </div>
+              {
+                icon: CheckSquare,
+                title: "Plan your coursework",
+                description:
+                  "Keep personal and classroom assignments together, organize priorities, and see upcoming deadlines.",
+              },
+              {
+                icon: Sparkles,
+                title: "Create study materials",
+                description:
+                  "Build resumes and presentations with templates and AI tools to help you get started.",
+              },
+              {
+                icon: Calendar,
+                title: "Stay on schedule",
+                description:
+                  "Use your timetable and calendar to structure study time and keep important dates in view.",
+              },
+            ].map((item, index) => (
+              <motion.div
+                key={item.title}
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.45, delay: index * 0.1 }}
+              >
+                <Card className="h-full border-border/50 bg-card/40">
+                  <CardContent className="p-6">
+                    <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <item.icon className="h-6 w-6" />
+                    </div>
+                    <h3 className="text-lg font-semibold">{item.title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                      {item.description}
+                    </p>
+                  </CardContent>
+                </Card>
+              </motion.div>
             ))}
           </div>
         </div>
@@ -187,4 +249,3 @@ export function LandingPage() {
     </div>
   );
 }
-

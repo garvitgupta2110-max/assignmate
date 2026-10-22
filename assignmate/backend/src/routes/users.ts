@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { authMiddleware } from "../middleware/auth";
-import { User } from "../models/User";
+import { User, hasUnlimitedAccess } from "../models/User";
 import { AuthRequest } from "../middleware/auth";
 
 const router = Router();
@@ -19,10 +19,12 @@ router.get("/me", authMiddleware, async (req: AuthRequest, res) => {
 router.put("/", authMiddleware, async (req: AuthRequest, res) => {
   try {
     const { name, college, branch, semester } = req.body;
+    const currentUser = await User.findById(req.userId);
+    const isUnlimitedAccess = hasUnlimitedAccess(college, currentUser?.email);
 
     const user = await User.findByIdAndUpdate(
       req.userId,
-      { name, college, branch, semester },
+      { name, college, branch, semester, isUnlimitedAccess },
       { new: true }
     ).select("-password");
 

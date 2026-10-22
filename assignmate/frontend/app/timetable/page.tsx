@@ -16,10 +16,11 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, Clock, Trash2 } from "lucide-react";
+import { Plus, Clock, Trash2, Download } from "lucide-react";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/api";
+import { exportToExcel } from "@/lib/excel";
 
 const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const timeSlots = [
@@ -145,6 +146,34 @@ export default function Timetable() {
 
   const scheduleList: ScheduleItem[] = timetable?.schedule || [];
 
+  // Export Timetable Schedule to Excel (.xlsx)
+  const handleExportTimetable = () => {
+    if (scheduleList.length === 0) {
+      triggerToast("No Classes", "Your timetable is currently empty.", "destructive");
+      return;
+    }
+
+    // Generate weekly matrix grid for Excel
+    const gridExport = timeSlots.map((time, tIdx) => {
+      const rowObj: Record<string, string> = { "Time Slot": time };
+      days.forEach((day, dIdx) => {
+        const classItem = scheduleList.find((s) => s.day === dIdx && s.time === tIdx);
+        rowObj[day] = classItem
+          ? `${classItem.subject}${classItem.room ? ` (Room: ${classItem.room})` : ""}`
+          : "-";
+      });
+      return rowObj;
+    });
+
+    exportToExcel(
+      gridExport,
+      `My_Weekly_Timetable_${new Date().toISOString().split("T")[0]}`,
+      "Weekly Routine"
+    );
+
+    triggerToast("Timetable Exported", "Your timetable spreadsheet has been downloaded.", "success");
+  };
+
   return (
     <ProtectedRoute>
       <div className="flex h-screen bg-background">
@@ -154,7 +183,7 @@ export default function Timetable() {
           <main className="flex-1 overflow-auto">
             <div className="p-8 space-y-8">
               {/* Header */}
-              <div className="flex items-start justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h1 className="text-4xl font-bold mb-2">Timetable Planner</h1>
                   <p className="text-muted-foreground">
@@ -162,13 +191,27 @@ export default function Timetable() {
                   </p>
                 </div>
                 
-                <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
-                  <DialogTrigger asChild>
-                    <Button className="bg-gradient-to-r from-primary to-secondary" size="lg">
-                      <Plus className="w-4 h-4 mr-2" />
-                      Add Class
+                <div className="flex items-center gap-2">
+                  {scheduleList.length > 0 && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="lg"
+                      onClick={handleExportTimetable}
+                      className="border-primary/40 text-primary hover:bg-primary/10 transition-colors font-semibold"
+                    >
+                      <Download className="w-4 h-4 mr-2" />
+                      Export Timetable (.xlsx)
                     </Button>
-                  </DialogTrigger>
+                  )}
+
+                  <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
+                    <DialogTrigger asChild>
+                      <Button className="bg-gradient-to-r from-primary to-secondary" size="lg">
+                        <Plus className="w-4 h-4 mr-2" />
+                        Add Class
+                      </Button>
+                    </DialogTrigger>
                   <DialogContent className="border-border/50 bg-card/90 backdrop-blur-md max-w-md w-full">
                     <DialogHeader>
                       <DialogTitle className="text-xl font-bold">Add Class to Schedule</DialogTitle>
@@ -256,6 +299,7 @@ export default function Timetable() {
                     </form>
                   </DialogContent>
                 </Dialog>
+                </div>
               </div>
 
               {/* Timetable Grid */}

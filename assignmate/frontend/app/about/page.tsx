@@ -128,86 +128,60 @@ export default function AboutPage() {
       </div>
 
       {/* Founder Section */}
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mt-24">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <h2 className="text-3xl font-bold">Meet the Founders</h2>
-          <p className="text-muted-foreground mt-2 text-sm">The creators behind the AssignTantra dashboard.</p>
-        </div>
-
-        <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-          {/* Garvit Gupta */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            <Card className="border-border/50 bg-card/60 backdrop-blur-md overflow-hidden h-full p-8 hover:border-primary/40 transition-all duration-300">
-              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
-                {/* Profile image placeholder with name initial */}
-                <div className="w-24 h-24 bg-gradient-to-br from-primary to-secondary rounded-full flex items-center justify-center text-3xl font-extrabold text-white shadow-lg shadow-primary/25 flex-shrink-0">
-                  GG
-                </div>
-                <div className="space-y-3 text-center sm:text-left">
-                  <div>
-                    <h3 className="text-xl font-bold">Garvit Gupta</h3>
-                    <p className="text-sm text-primary font-semibold">Founder & Lead Architect</p>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-24">
+        <div className="grid gap-8 md:grid-cols-2">
+          {[
+            {
+              initials: "GG",
+              name: "Garvit Gupta",
+              role: "Founder & Lead Architect",
+              description:
+                "Garvit is a software engineer and visionary designer who founded AssignTantra to solve the fragmentation of college workflow tools. With a strong passion for developer experience, web aesthetics, and AI orchestration, he architected AssignTantra to serve as an all-in-one productivity hub for college campuses.",
+              accent: "from-violet-500 to-purple-600",
+            },
+            {
+              initials: "DG",
+              name: "Dhruv Gupta",
+              role: "Co-Founder & Lead Engineer",
+              description:
+                "Dhruv is a software engineer and systems architect who co-founded AssignTantra to empower students through advanced productivity systems. With deep expertise in backend infrastructure, database optimization, and cloud operations, he handles scaling and intelligence orchestration for the platform.",
+              accent: "from-violet-500 to-purple-600",
+            },
+          ].map((person, index) => (
+            <motion.div
+              key={person.name}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: index * 0.1 }}
+            >
+              <div className="flex h-full min-h-[360px] rounded-[28px] border border-violet-500/40 bg-[#090d13] p-8 shadow-[0_0_0_1px_rgba(168,85,247,0.12)]">
+                <div className="flex w-full items-center gap-6">
+                  <div className={`flex h-40 w-40 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${person.accent} text-5xl font-extrabold text-white shadow-[0_0_28px_rgba(168,85,247,0.40)]`}>
+                    {person.initials}
                   </div>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    Garvit is a software engineer and visionary designer who founded AssignTantra to solve the fragmentation of college workflow tools. With a strong passion for developer experience, web aesthetics, and AI orchestration, he architected AssignTantra to serve as an all-in-one productivity hub for college campuses.
-                  </p>
-                  <div className="flex items-center justify-center sm:justify-start space-x-4 pt-2">
-                    <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
-                      <Github className="w-4 h-4" />
-                    </a>
-                    <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
-                      <Linkedin className="w-4 h-4" />
-                    </a>
-                    <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
-                      <Mail className="w-4 h-4" />
-                    </a>
+
+                  <div className="flex-1">
+                    <h3 className="text-4xl font-bold text-white">{person.name}</h3>
+                    <p className="mt-2 text-xl font-medium text-violet-300">{person.role}</p>
+                    <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">{person.description}</p>
+
+                    <div className="mt-8 flex items-center gap-4 text-slate-200">
+                      <a href="#" className="transition-colors hover:text-white" aria-label="GitHub">
+                        <Github className="h-6 w-6" />
+                      </a>
+                      <a href="#" className="transition-colors hover:text-white" aria-label="LinkedIn">
+                        <Linkedin className="h-6 w-6" />
+                      </a>
+                      <a href="#" className="transition-colors hover:text-white" aria-label="Email">
+                        <Mail className="h-6 w-6" />
+                      </a>
+                    </div>
                   </div>
                 </div>
               </div>
-            </Card>
-          </motion.div>
-
-          {/* Dhruv Gupta */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-          >
-            <Card className="border-border/50 bg-card/60 backdrop-blur-md overflow-hidden h-full p-8 hover:border-primary/40 transition-all duration-300">
-              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
-                {/* Profile image placeholder with name initial */}
-                <div className="w-24 h-24 bg-gradient-to-br from-secondary to-primary rounded-full flex items-center justify-center text-3xl font-extrabold text-white shadow-lg shadow-primary/25 flex-shrink-0">
-                  DG
-                </div>
-                <div className="space-y-3 text-center sm:text-left">
-                  <div>
-                    <h3 className="text-xl font-bold">Dhruv Gupta</h3>
-                    <p className="text-sm text-secondary font-semibold">Co-Founder & Lead Engineer</p>
-                  </div>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    Dhruv is a software engineer and systems architect who co-founded AssignTantra to empower students through advanced productivity systems. With deep expertise in backend infrastructure, database optimization, and cloud operations, he handles scaling and intelligence orchestration for the platform.
-                  </p>
-                  <div className="flex items-center justify-center sm:justify-start space-x-4 pt-2">
-                    <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
-                      <Github className="w-4 h-4" />
-                    </a>
-                    <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
-                      <Linkedin className="w-4 h-4" />
-                    </a>
-                    <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
-                      <Mail className="w-4 h-4" />
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </Card>
-          </motion.div>
+            </motion.div>
+          ))}
         </div>
       </div>
 

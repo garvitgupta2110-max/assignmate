@@ -37,10 +37,12 @@ import {
   BookOpen,
   Code2,
   Clock,
+  Download,
 } from "lucide-react";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/api";
+import { exportToExcel } from "@/lib/excel";
 
 export default function Assignments() {
   const router = useRouter();
@@ -342,6 +344,34 @@ export default function Assignments() {
     { value: "high", label: "High Priority 🔥" },
   ];
 
+  // Export Assignments List to Excel (.xlsx)
+  const handleExportAssignments = () => {
+    if (!assignments || assignments.length === 0) {
+      triggerToast("No Assignments", "There are no assignments available to export.", "destructive");
+      return;
+    }
+
+    const exportData = assignments.map((a: any, idx: number) => ({
+      "S.No": idx + 1,
+      "Title": a.title || "Untitled",
+      "Subject": a.subject || "-",
+      "Type": a.assignmentType === "code" ? "Code Lab" : "Standard Document",
+      "Due Date": a.dueDate ? new Date(a.dueDate).toLocaleDateString() : "-",
+      "Priority": a.priority ? a.priority.toUpperCase() : "MEDIUM",
+      "Status": a.status ? a.status.toUpperCase() : "PENDING",
+      "Progress": `${a.progress || 0}%`,
+      "Description": a.description || "",
+    }));
+
+    exportToExcel(
+      exportData,
+      `My_Assignments_${new Date().toISOString().split("T")[0]}`,
+      "Assignments List"
+    );
+
+    triggerToast("Excel Exported", "Assignments list spreadsheet has been downloaded.", "success");
+  };
+
   return (
     <ProtectedRoute>
       <div className="flex h-screen bg-background">
@@ -361,11 +391,23 @@ export default function Assignments() {
 
                 <div className="flex items-center space-x-2">
                   <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleExportAssignments}
+                    disabled={!assignments || assignments.length === 0}
+                    className="border-primary/40 text-primary hover:bg-primary/10 transition-colors font-semibold shadow-sm h-10 px-3"
+                  >
+                    <Download className="w-4 h-4 mr-2" />
+                    Export to Excel (.xlsx)
+                  </Button>
+
+                  <Button
                     variant="outline"
                     size="icon"
                     onClick={() => refetch()}
                     disabled={isLoading || isRefetching}
-                    className="border-border/50 text-muted-foreground"
+                    className="border-border/50 text-muted-foreground h-10 w-10"
                   >
                     <RefreshCw className={`w-4 h-4 ${isRefetching ? "animate-spin" : ""}`} />
                   </Button>
@@ -714,7 +756,8 @@ export default function Assignments() {
                                   <p className="text-xs font-semibold text-muted-foreground">Submission Tally</p>
                                   {user?.role === "student" ? (
                                     studentSubmission ? (
-                                      studentSubmission.status === "graded" ? (
+                                      studentSubmission.status === "graded" &&
+                                      studentSubmission.autoEvaluationPassed !== false ? (
                                         <div className="inline-flex items-center space-x-1.5 bg-success/15 border border-success/35 px-2 py-0.5 rounded text-success font-bold text-xs">
                                           <span>Graded:</span>
                                           <strong>{studentSubmission.gradeLetter} ({studentSubmission.marks}/{studentSubmission.maxMarks})</strong>
@@ -725,7 +768,9 @@ export default function Assignments() {
                                             ? "bg-destructive/15 border-destructive/25 text-destructive"
                                             : "bg-secondary/15 border-secondary/25 text-secondary"
                                         }`}>
-                                          {studentSubmission.status}
+                                          {studentSubmission.autoEvaluationPassed === false
+                                            ? "failed - retry available"
+                                            : studentSubmission.status}
                                         </span>
                                       )
                                     ) : (
@@ -786,7 +831,9 @@ export default function Assignments() {
                                             <Lock className="w-3.5 h-3.5 mr-1" />
                                             Closed
                                           </span>
-                                        ) : studentSubmission && studentSubmission.status === "graded" ? (
+                                        ) : studentSubmission &&
+                                          studentSubmission.status === "graded" &&
+                                          studentSubmission.autoEvaluationPassed !== false ? (
                                           <span className="text-xs text-success flex items-center font-bold">
                                             <Check className="w-4 h-4 mr-1" /> Graded
                                           </span>

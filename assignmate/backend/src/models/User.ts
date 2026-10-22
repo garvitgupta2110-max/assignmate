@@ -9,9 +9,16 @@ export interface IUser extends Document {
   branch?: string;
   semester?: number;
   role: "student" | "teacher";
+  isUnlimitedAccess: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
+
+export const hasUnlimitedAccess = (college?: string, email?: string) => {
+  const normalizedCollege = (college || "").toLowerCase();
+  const normalizedEmail = (email || "").toLowerCase();
+  return normalizedCollege.includes("poornima") || normalizedEmail.includes("poornima");
+};
 
 const userSchema = new Schema<IUser>(
   {
@@ -44,6 +51,10 @@ const userSchema = new Schema<IUser>(
       type: String,
       enum: ["student", "teacher"],
       default: "student",
+    },
+    isUnlimitedAccess: {
+      type: Boolean,
+      default: false,
     },
   },
   { timestamps: true }

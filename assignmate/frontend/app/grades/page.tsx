@@ -34,9 +34,11 @@ import {
   AlertCircle,
   Bot,
   AlertTriangle,
+  Download,
 } from "lucide-react";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { exportToExcel } from "@/lib/excel";
 
 const BAR_COLORS = ["#5865F2", "#10B981", "#F59E0B", "#EF4444", "#8B5CF6"];
 
@@ -118,6 +120,52 @@ export default function StudentGradesPage() {
 
   const subjectData = getSubjectData();
 
+  // Export Student Evaluation History to Excel (.xlsx)
+  const handleExportStudentGrades = () => {
+    if (!submissions || submissions.length === 0) return;
+
+    const exportData = submissions.map((sub: any, idx: number) => {
+      const isGraded = sub.status === "graded";
+      const assignment = sub.assignmentId || {};
+      const latestFeedback =
+        sub.feedbackHistory && sub.feedbackHistory.length > 0
+          ? sub.feedbackHistory[sub.feedbackHistory.length - 1].feedback
+          : "None";
+
+      return {
+        "S.No": idx + 1,
+        "Subject": assignment.subject || "General",
+        "Assignment Title": assignment.title || "Deleted Assignment",
+        "Status": sub.status ? sub.status.toUpperCase() : "PENDING",
+        "Submitted Date": sub.submittedAt ? new Date(sub.submittedAt).toLocaleDateString() : "Not Submitted",
+        "Graded Date": isGraded && sub.gradedAt ? new Date(sub.gradedAt).toLocaleDateString() : "Pending",
+        "Marks Obtained": isGraded ? sub.marks : "-",
+        "Max Marks": isGraded ? sub.maxMarks : "-",
+        "Score (%)": isGraded && sub.percentage !== undefined ? `${sub.percentage}%` : "-",
+        "Grade Letter": isGraded ? (sub.gradeLetter || "-") : "-",
+        "Handwriting Check":
+          sub.isHandwritten !== undefined
+            ? sub.isHandwritten
+              ? "Verified Handwritten"
+              : "Digital / Printed"
+            : "N/A",
+        "AI Plagiarism Check":
+          sub.isAiGenerated !== undefined
+            ? sub.isAiGenerated
+              ? `AI Generated (${sub.aiScore}%)`
+              : `Human Written (${100 - (sub.aiScore || 0)}%)`
+            : "N/A",
+        "Instructor Feedback": latestFeedback,
+      };
+    });
+
+    exportToExcel(
+      exportData,
+      `My_Grades_Report_${new Date().toISOString().split("T")[0]}`,
+      "Grades & Evaluations"
+    );
+  };
+
   return (
     <ProtectedRoute>
       <div className="flex h-screen bg-background">
@@ -127,11 +175,22 @@ export default function StudentGradesPage() {
           <main className="flex-1 overflow-auto">
             <div className="p-8 space-y-8">
               {/* Header */}
-              <div>
-                <h1 className="text-4xl font-bold mb-2">My Grades & Performance</h1>
-                <p className="text-muted-foreground">
-                  Track your evaluation history, grade averages, and view teachers feedback notes.
-                </p>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h1 className="text-4xl font-bold mb-2">My Grades & Performance</h1>
+                  <p className="text-muted-foreground">
+                    Track your evaluation history, grade averages, and view teachers feedback notes.
+                  </p>
+                </div>
+                <Button
+                  onClick={handleExportStudentGrades}
+                  variant="outline"
+                  disabled={!submissions || submissions.length === 0}
+                  className="border-primary/40 text-primary hover:bg-primary/10 transition-colors font-semibold self-start sm:self-auto shrink-0 shadow-sm"
+                >
+                  <Download className="w-4 h-4 mr-2" />
+                  Download Grade Report (.xlsx)
+                </Button>
               </div>
 
               {/* Stats overview cards */}
@@ -323,12 +382,24 @@ export default function StudentGradesPage() {
 
               {/* Detailed Grades Log */}
               <Card className="border-border/50 bg-card/60 backdrop-blur-sm">
-                <CardHeader>
-                  <CardTitle className="text-xl font-bold flex items-center">
-                    <FileText className="w-5 h-5 text-primary mr-2" />
-                    Academic Evaluation History
-                  </CardTitle>
-                  <CardDescription>Comprehensive details of all submitted and graded assignments</CardDescription>
+                <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <CardTitle className="text-xl font-bold flex items-center">
+                      <FileText className="w-5 h-5 text-primary mr-2" />
+                      Academic Evaluation History
+                    </CardTitle>
+                    <CardDescription>Comprehensive details of all submitted and graded assignments</CardDescription>
+                  </div>
+                  <Button
+                    onClick={handleExportStudentGrades}
+                    variant="outline"
+                    size="sm"
+                    disabled={!submissions || submissions.length === 0}
+                    className="border-primary/40 text-primary hover:bg-primary/10 transition-colors font-semibold self-start sm:self-auto shrink-0 shadow-sm"
+                  >
+                    <Download className="w-4 h-4 mr-1.5" />
+                    Export to Excel (.xlsx)
+                  </Button>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {isLoading ? (

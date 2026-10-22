@@ -10,6 +10,7 @@ export interface User {
   semester?: number;
   profileImage?: string;
   role: "student" | "teacher";
+  isUnlimitedAccess?: boolean;
 }
 
 interface AuthState {

@@ -4,11 +4,18 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { X, HelpCircle, Sparkles, ArrowRight, Zap, CheckCircle2 } from "lucide-react";
+import { X, HelpCircle, Sparkles, ArrowRight, Zap, CheckCircle2, ShieldCheck } from "lucide-react";
 import { motion } from "framer-motion";
+import { useAuthStore } from "@/store/auth-store";
 
 export default function PricingPage() {
   const [isAnnual, setIsAnnual] = useState(false);
+  const { user } = useAuthStore();
+  const hasPoornimaUnlimitedAccess = Boolean(
+    user?.isUnlimitedAccess ||
+      (user?.college && /poornima/i.test(user.college)) ||
+      (user?.email && /poornima/i.test(user.email))
+  );
 
   const plans = [
     {
@@ -138,6 +145,12 @@ export default function PricingPage() {
             <Zap className="w-3.5 h-3.5" />
             <span>Pricing Plans</span>
           </div>
+          {hasPoornimaUnlimitedAccess && (
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-sm font-medium text-emerald-700 dark:text-emerald-300">
+              <ShieldCheck className="h-4 w-4" />
+              Poornima University unlimited access enabled.
+            </div>
+          )}
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-4">
             Flexible Plans for Future Leaders
           </h1>

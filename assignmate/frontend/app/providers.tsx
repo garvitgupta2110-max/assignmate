@@ -6,7 +6,7 @@ import { useAuthStore } from "@/store/auth-store";
 import api from "@/lib/api";
 
 function SessionValidator({ children }: { children: React.ReactNode }) {
-  const { token, logout } = useAuthStore();
+  const { token } = useAuthStore();
 
   useEffect(() => {
     const checkSession = async () => {
@@ -25,13 +25,13 @@ function SessionValidator({ children }: { children: React.ReactNode }) {
           profileImage: user.profileImage,
         });
       } catch (error) {
-        console.error("Token validation failed on refresh, logging out:", error);
-        logout();
+        // A temporary network/server failure must not invalidate a saved session.
+        console.error("Unable to validate the saved session:", error);
       }
     };
 
     checkSession();
-  }, [token, logout]);
+  }, [token]);
 
   return <>{children}</>;
 }

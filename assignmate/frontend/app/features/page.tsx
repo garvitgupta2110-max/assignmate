@@ -150,7 +150,7 @@ export default function FeaturesPage() {
       </div>
 
       {/* Main Features List */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 pb-8">
         {categorySections.map((category) => {
           const Icon = category.icon;
           return (
@@ -161,31 +161,35 @@ export default function FeaturesPage() {
               viewport={{ once: true, margin: "-100px" }}
               transition={{ duration: 0.6 }}
             >
-              <Card className={`border-border/50 bg-gradient-to-r ${category.color} backdrop-blur-md overflow-hidden relative`}>
-                <CardContent className="p-8 md:p-12 grid md:grid-cols-3 gap-8 items-start">
-                  <div className="md:col-span-1 space-y-4">
-                    <div className={`w-14 h-14 rounded-2xl bg-card border border-border/80 flex items-center justify-center ${category.iconColor}`}>
-                      <Icon className="w-8 h-8" />
+              <div className="overflow-hidden rounded-[26px] border border-[#2a3850] bg-[#1f2f3d] shadow-[0_0_0_1px_rgba(255,255,255,0.02)]">
+                <div className="grid gap-8 p-6 md:grid-cols-[280px_minmax(0,1fr)] md:p-8">
+                  <div className="flex flex-col justify-start gap-5 pt-3">
+                    <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-[#2e3848] bg-[#111a24] text-[#7dd3fc] shadow-lg shadow-sky-950/40">
+                      <Icon className="h-8 w-8" />
                     </div>
-                    <h2 className="text-2xl font-bold">{category.title}</h2>
-                    <p className="text-sm text-muted-foreground leading-relaxed">{category.description}</p>
+                    <div>
+                      <h2 className="text-4xl font-bold tracking-tight text-white">{category.title}</h2>
+                    </div>
+                    <p className="max-w-xs text-base leading-relaxed text-slate-300">{category.description}</p>
                   </div>
 
-                  <div className="md:col-span-2 space-y-6 md:border-l md:border-border/40 md:pl-10">
+                  <div className="space-y-4">
                     {category.subsections.map((section, index) => (
-                      <div key={section.title} className="rounded-3xl bg-card/80 border border-border/70 p-4">
+                      <div key={`${category.title}-${index}`} className="rounded-[18px] border border-[#272f3d] bg-[#0d141d] p-4 md:p-5">
                         <div className="flex items-center justify-between gap-4">
-                          <span className="text-sm uppercase font-semibold tracking-widest text-muted-foreground">
+                          <div className="text-left text-[0.8rem] font-semibold uppercase tracking-widest text-slate-200">
+                            {section.title}
+                          </div>
+                          <div className="text-xs font-semibold uppercase tracking-[0.14em] text-[#cc8af3]">
                             Section {index + 1}
-                          </span>
-                          <span className="text-xs font-medium text-primary">{section.title}</span>
+                          </div>
                         </div>
-                        <p className="mt-3 text-sm text-foreground/90">{section.description}</p>
+                        <p className="mt-3 text-base text-slate-300">{section.description}</p>
                       </div>
                     ))}
                   </div>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             </motion.div>
           );
         })}

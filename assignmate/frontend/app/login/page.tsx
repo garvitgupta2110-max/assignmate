@@ -158,6 +158,7 @@ export default function LoginPage() {
         semester: backendUser.semester,
         profileImage: backendUser.profileImage,
         role: backendUser.role || "student",
+        isUnlimitedAccess: Boolean(backendUser.isUnlimitedAccess),
       }, token);
 
       triggerToast("Welcome!", `Signed in successfully with Google as ${backendUser.name}.`, "success");
@@ -197,6 +198,7 @@ export default function LoginPage() {
           semester: user.semester,
           profileImage: user.profileImage,
           role: user.role,
+          isUnlimitedAccess: Boolean(user.isUnlimitedAccess),
         }, token);
 
         triggerToast("Welcome Back!", `Signed in successfully as ${user.name}.`, "success");
@@ -223,6 +225,7 @@ export default function LoginPage() {
           semester: user.semester,
           profileImage: user.profileImage,
           role: user.role,
+          isUnlimitedAccess: Boolean(user.isUnlimitedAccess),
         }, token);
 
         triggerToast("Account Created", "Your AssignTantra account has been set up successfully.", "success");

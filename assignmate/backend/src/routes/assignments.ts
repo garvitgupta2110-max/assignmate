@@ -375,7 +375,7 @@ router.post("/:id/submit", authMiddleware, upload.array("files", 6), async (req:
     const isLate = now > new Date(assignment.dueDate);
     let status: "pending" | "submitted" | "late" | "graded" = isLate ? "late" : "submitted";
 
-    if (autoEvaluationResult) {
+    if (autoEvaluationResult?.passed) {
       status = "graded";
     }
 
@@ -404,11 +404,19 @@ router.post("/:id/submit", authMiddleware, upload.array("files", 6), async (req:
         submission.autoEvaluationPassed = autoEvaluationResult.passed;
         submission.autoEvaluationOutput = autoEvaluationResult.actualOutput;
         submission.autoEvaluationExpected = autoEvaluationResult.expectedOutput;
-        submission.marks = autoEvaluationResult.marks || 0;
-        submission.maxMarks = 100;
-        submission.percentage = autoEvaluationResult.marks || 0;
-        submission.gradeLetter = autoEvaluationResult.passed ? "A" : "F";
-        submission.gradedAt = now;
+        if (autoEvaluationResult.passed) {
+          submission.marks = autoEvaluationResult.marks || 0;
+          submission.maxMarks = 100;
+          submission.percentage = autoEvaluationResult.marks || 0;
+          submission.gradeLetter = "A";
+          submission.gradedAt = now;
+        } else {
+          submission.marks = undefined;
+          submission.maxMarks = undefined;
+          submission.percentage = undefined;
+          submission.gradeLetter = undefined;
+          submission.gradedAt = undefined;
+        }
         if (autoEvaluationResult.feedback) {
           submission.feedbackHistory.push({
             feedback: autoEvaluationResult.feedback,
@@ -438,11 +446,13 @@ router.post("/:id/submit", authMiddleware, upload.array("files", 6), async (req:
           autoEvaluationPassed: autoEvaluationResult.passed,
           autoEvaluationOutput: autoEvaluationResult.actualOutput,
           autoEvaluationExpected: autoEvaluationResult.expectedOutput,
-          marks: autoEvaluationResult.marks || 0,
-          maxMarks: 100,
-          percentage: autoEvaluationResult.marks || 0,
-          gradeLetter: autoEvaluationResult.passed ? "A" : "F",
-          gradedAt: now,
+          ...(autoEvaluationResult.passed ? {
+            marks: autoEvaluationResult.marks || 0,
+            maxMarks: 100,
+            percentage: autoEvaluationResult.marks || 0,
+            gradeLetter: "A",
+            gradedAt: now,
+          } : {}),
           feedbackHistory: autoEvaluationResult.feedback ? [{
             feedback: autoEvaluationResult.feedback,
             createdAt: now,

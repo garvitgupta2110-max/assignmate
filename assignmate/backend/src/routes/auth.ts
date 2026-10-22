@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { User } from "../models/User";
+import { User, hasUnlimitedAccess } from "../models/User";
 import { generateToken } from "../utils/jwt";
 import bcrypt from "bcryptjs";
 
@@ -17,7 +17,13 @@ router.post("/google", async (req, res) => {
         email,
         name,
         profileImage,
+        isUnlimitedAccess: hasUnlimitedAccess(undefined, email),
       });
+      await user.save();
+    }
+
+    if (user.isUnlimitedAccess !== hasUnlimitedAccess(user.college, user.email)) {
+      user.isUnlimitedAccess = hasUnlimitedAccess(user.college, user.email);
       await user.save();
     }
 
@@ -45,6 +51,10 @@ router.post("/login", async (req, res) => {
       return res.status(401).json({ message: "Invalid credentials" });
     }
 
+    const userIsUnlimitedAccess = hasUnlimitedAccess(user.college, user.email);
+    user.isUnlimitedAccess = userIsUnlimitedAccess;
+    await user.save();
+
     const token = generateToken(user._id.toString(), user.role);
     res.json({ token, user: { ...user.toObject(), password: undefined } });
   } catch (error) {
@@ -64,6 +74,7 @@ router.post("/signup", async (req, res) => {
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
+    const isUnlimitedAccess = hasUnlimitedAccess(college, email);
 
     const user = new User({
       email,
@@ -73,6 +84,7 @@ router.post("/signup", async (req, res) => {
       branch,
       semester,
       role: role || "student",
+      isUnlimitedAccess,
     });
 
     await user.save();
